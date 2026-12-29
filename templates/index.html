@@ -35,10 +35,12 @@ button.secondary { background: #475569; color: #fff; }
 .timeline-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; }
 .time-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .duration-info { margin-top: 8px; font-size: 0.9rem; color: #94a3b8; }
-.fmt-option { padding: 8px 10px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 6px; cursor: pointer; background: #0f172a; display: flex; justify-content: space-between; align-items: center; }
-.fmt-option.selected { border-color: #38bdf8; background: #1e3a8a; }
-.fmt-id { font-size: 0.75rem; color: #94a3b8; }
-.btn-download-fmt { width: 100%; margin-top: 8px; display: none; }
+.fmt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+.fmt-card { border: 1px solid #334155; border-radius: 8px; background: #0f172a; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.fmt-card.selected { border-color: #38bdf8; background: #1e3a8a; }
+.fmt-option { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; }
+.fmt-id { font-size: 0.75rem; color: #94a3b8; white-space: nowrap; }
+.btn-download-fmt { width: 100%; margin: 0; display: none; font-size: 0.85rem; padding: 8px 10px; }
 .btn-download-fmt.show { display: block; }
 .status { margin-top: 14px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; font-size: 0.95rem; color: #94a3b8; min-height: 28px; }
 .status.ok { color: #4ade80; border-color: #16a34a; }
@@ -98,7 +100,7 @@ button.secondary { background: #475569; color: #fff; }
       </div>
 
       <div class="label">Pilih format</div>
-      <div id="fmtList" style="margin-top:8px;"></div>
+      <div id="fmtList" class="fmt-grid"></div>
     </div>
 
     <div id="status" class="status" style="display:none;"></div>
@@ -216,27 +218,34 @@ function renderFormats() {
     count++;
     const size = f.filesize ? (f.filesize/1024/1024).toFixed(1) + " MB" : "-";
     const fmtText = "[" + (f.ext || "?") + " - " + (f.resolution || "audio") + "]";
+
+    const card = document.createElement("div");
+    card.className = "fmt-card";
+    card.dataset.formatId = f.format_id;
+
     const div = document.createElement("div");
     div.className = "fmt-option";
-    div.dataset.formatId = f.format_id;
     div.innerHTML = `<span>${fmtText} ${size}</span><span class="fmt-id">id=${f.format_id}</span>`;
     div.onclick = (function(fid) { return function() { log("clicked format: " + fid); selectFormat(fid); }; })(f.format_id);
-    container.appendChild(div);
+    card.appendChild(div);
 
     const btn = document.createElement("button");
     btn.className = "btn-download-fmt";
-    btn.textContent = "Muat Turun " + f.format_id;
+    btn.textContent = "Muat Turun";
     btn.dataset.formatId = f.format_id;
     btn.onclick = (function(fid) { return function() { startDownload(fid); }; })(f.format_id);
-    container.appendChild(btn);
+    card.appendChild(btn);
 
     const link = document.createElement("a");
     link.className = "download-link";
     link.dataset.formatId = f.format_id;
     link.textContent = "Muat turun fail";
     link.style.display = "none";
-    link.style.marginTop = "8px";
-    container.appendChild(link);
+    link.style.marginTop = "0";
+    link.style.textAlign = "center";
+    card.appendChild(link);
+
+    container.appendChild(card);
     log("added format div: " + f.format_id);
   }
   log("total format divs added: " + count);
@@ -249,8 +258,8 @@ function renderFormats() {
 function selectFormat(formatId) {
   log("selectFormat called with: " + formatId);
   selectedFormatId = formatId;
-  const divs = $("fmtList").querySelectorAll(".fmt-option");
-  for (const d of divs) {
+  const cards = $("fmtList").querySelectorAll(".fmt-card");
+  for (const d of cards) {
     const isSelected = d.dataset.formatId === formatId;
     d.classList.toggle("selected", isSelected);
   }

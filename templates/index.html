@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Muat Turun (yt-dlp)</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; }
+.max-w { max-width: 720px; margin: 0 auto; }
+.card { background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); }
+h1 { font-size: 1.5rem; margin-bottom: 16px; color: #38bdf8; }
+h1 small { font-size: 0.6rem; color: #94a3b8; font-weight: 400; margin-left: 8px; vertical-align: middle; }
+label, .label { display: block; margin: 12px 0 6px; font-size: 0.95rem; color: #94a3b8; }
+input[type="url"], input[type="text"], select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 1rem; }
+.row { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-top: 14px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+button { padding: 10px 18px; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; font-size: 1rem; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secondary { background: #475569; color: #fff; }
+#info { margin-top: 16px; display: none; }
+.thumb { width: 100%; max-width: 320px; border-radius: 8px; margin: 10px 0; display: block; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+th { color: #94a3b8; }
+tr:hover { background: #334155; }
+tr.selected { background: #1e3a8a; border-left: 4px solid #38bdf8; }
+.status { margin-top: 14px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; font-size: 0.95rem; color: #94a3b8; min-height: 28px; }
+.status.ok { color: #4ade80; border-color: #16a34a; }
+.status.err { color: #f87171; border-color: #dc2626; }
+.download-link { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 6px; background: #38bdf8; color: #0f172a; text-decoration: none; font-weight: 700; }
+.hint { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
+.range-box { border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 12px; background: #0f172a; }
+</style>
+</head>
+<body>
+<div class="max-w">
+  <div class="card">
+    <h1>YouTube Muat Turun <small>v{{ version }}</small></h1>
+    <p class="hint">Guna yt-dlp + ffmpeg. Masukkan URL video YouTube di bawah.</p>
+
+    <label for="url">URL YouTube</label>
+    <div class="row">
+      <input type="url" id="url" placeholder="https://www.youtube.com/watch?v=...">
+      <button id="btnInfo" type="button">Semak</button>
+    </div>
+
+    <div id="info">
+      <img id="thumb" class="thumb">
+      <div style="margin-bottom:8px;"><strong id="title"></strong></div>
+      <div style="color:#94a3b8;font-size:0.9rem;margin-bottom:10px;" id="meta"></div>
+
+        <div class="range-box">
+          <div class="label">Muat turun bahagian sahaja (pilihan)</div>
+          <div class="two-col">
+            <div>
+              <label for="startTime">Masa mula (contoh 0:30 atau 0:01:30)</label>
+              <input type="text" id="startTime" placeholder="0:00">
+            </div>
+            <div>
+              <label for="endTime">Masa tamu (contoh 1:00 atau 0:02:00)</label>
+              <input type="text" id="endTime" placeholder="kosong = hingga akhir">
+            </div>
+          </div>
+        <p class="hint">Biarkan kosong untuk muat turun video penuh. Format: MM:SS atau HH:MM:SS.</p>
+      </div>
+
+      <div class="label">Pilih format</div>
+      <div id="fmtList" style="margin-top:8px;"></div>
+      <div id="selectedFmt" class="hint" style="margin-top:8px;">Format dipilih: default (best)</div>
+      <button id="btnDownload" type="button" style="margin-top:14px;">Muat Turun</button>
+    </div>
+
+    <div id="status" class="status" style="display:none;"></div>
+    <a id="dlLink" class="download-link" style="display:none;">Muat turun fail</a>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let formats = [];
+let selectedFormatId = "best";
+let jobId = null;
+
+function log(msg) { console.log("[yt-dlp-web] " + msg); }
+
+async function fetchInfo() {
+  const url = $("url").value.trim();
+  if (!url) return alert("Sila masukkan URL");
+  $("btnInfo").disabled = true;
+  $("btnInfo").textContent = "Sedang memuat...";
+  log("fetchInfo called for: " + url);
+  try {
+    const res = await fetch("/api/info", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({url}) });
+    const data = await res.json();
+    log("api/info response: " + JSON.stringify(data).slice(0,200));
+    if (data.error) return alert(data.error);
+    $("info").style.display = "block";
+    $("thumb").src = data.thumbnail || "";
+    $("title").textContent = data.title;
+    const dur = data.duration ? `${Math.floor(data.duration/60)}:${String(data.duration%60).padStart(2,'0')}` : "-";
+    $("meta").textContent = `${data.uploader || "-"}  |  ${dur} minit`;
+    formats = data.formats || [];
+    log("formats count: " + formats.length);
+    renderFormats();
+  } catch (e) {
+    log("fetchInfo error: " + e);
+    alert("Rojak: " + e);
+  } finally {
+    $("btnInfo").disabled = false;
+    $("btnInfo").textContent = "Semak";
+  }
+}
+
+function renderFormats() {
+  const container = $("fmtList");
+  log("renderFormats called, container=" + (!!container));
+  container.innerHTML = "";
+  const seen = new Map();
+  let count = 0;
+  for (const f of formats) {
+    const key = (f.resolution || "audio") + "|" + (f.ext || "unk");
+    if (seen.has(key)) continue;
+    seen.set(key, true);
+    count++;
+    const size = f.filesize ? (f.filesize/1024/1024).toFixed(1) + " MB" : "-";
+    const labelText = (f.vcodec !== "none" ? "Video" : "Audio") + "  " + (f.resolution || "audio") + (f.fps ? " " + f.fps + "fps" : "") + "  " + (f.ext || "?") + "  " + size;
+    const div = document.createElement("div");
+    div.style.padding = "8px 10px";
+    div.style.border = "1px solid #334155";
+    div.style.borderRadius = "8px";
+    div.style.marginBottom = "6px";
+    div.style.cursor = "pointer";
+    div.style.background = "#0f172a";
+    div.dataset.formatId = f.format_id;
+    div.textContent = labelText + "  [id=" + f.format_id + "]";
+    div.onclick = (function(fid) { return function() { log("clicked format: " + fid); selectFormat(fid); }; })(f.format_id);
+    container.appendChild(div);
+    log("added format div: " + f.format_id);
+  }
+  log("total format divs added: " + count);
+  if (formats.length === 0) {
+    container.innerHTML = "<div class='hint'>Tiada format tersedia</div>";
+    log("no formats available");
+  }
+}
+
+function selectFormat(formatId) {
+  log("selectFormat called with: " + formatId);
+  selectedFormatId = formatId;
+  $("selectedFmt").textContent = "Format dipilih: " + formatId;
+  const divs = $("fmtList").querySelectorAll("[data-format-id]");
+  log("found " + divs.length + " format divs");
+  for (const d of divs) {
+    const isSelected = d.dataset.formatId === formatId;
+    d.style.borderColor = isSelected ? "#38bdf8" : "#334155";
+    d.style.background = isSelected ? "#1e3a8a" : "#0f172a";
+  }
+}
+
+async function startDownload() {
+  const url = $("url").value.trim();
+  if (!url) return alert("Sila masukkan URL");
+  log("startDownload, format_id=" + selectedFormatId + ", start=" + $("startTime").value + ", end=" + $("endTime").value);
+  const status = $("status");
+  status.style.display = "block";
+  status.textContent = "Mula muat turun...";
+  status.className = "status";
+  $("dlLink").style.display = "none";
+
+  const res = await fetch("/api/download", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({
+    url,
+    format_id: selectedFormatId,
+    start_time: $("startTime").value,
+    end_time: $("endTime").value
+  }) });
+  const data = await res.json();
+  log("api/download response: " + JSON.stringify(data));
+  if (data.error) return alert(data.error);
+  jobId = data.job_id;
+  pollStatus();
+}
+
+async function pollStatus() {
+  const res = await fetch(`/api/status/${jobId}`);
+  const job = await res.json();
+  const status = $("status");
+  status.textContent = job.progress;
+  if (job.status === "done") {
+    status.className = "status ok";
+    $("dlLink").href = `/api/file/${encodeURIComponent(job.filename)}`;
+    $("dlLink").style.display = "inline-block";
+    return;
+  }
+  if (job.status === "error") {
+    status.className = "status err";
+    return;
+  }
+  setTimeout(pollStatus, 1500);
+}
+
+$("btnInfo").onclick = fetchInfo;
+$("btnDownload").onclick = startDownload;
+$("url").addEventListener("keypress", e => { if (e.key === "Enter") fetchInfo(); });
+log("script loaded");
+</script>
+</body>
+</html>

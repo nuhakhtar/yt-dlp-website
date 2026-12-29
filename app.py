@@ -8,7 +8,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "1.9.0"
+VERSION = "1.10.0"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")

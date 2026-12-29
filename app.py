@@ -8,7 +8,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")
@@ -19,10 +19,14 @@ JOBS_LOCK = threading.Lock()
 
 
 def to_seconds(value):
-    """Tukar masa HH:MM:SS atau MM:SS kepada saat."""
-    if not value:
+    """Tukar masa HH:MM:SS atau MM:SS kepada saat. Terima string atau nombor."""
+    if value is None or value == "":
         return None
-    value = value.strip()
+    if isinstance(value, (int, float)):
+        return float(value)
+    value = str(value).strip()
+    if value == "":
+        return None
     parts = value.split(":")
     parts = [int(p) for p in parts if p.isdigit()]
     if len(parts) == 3:
@@ -30,7 +34,7 @@ def to_seconds(value):
     if len(parts) == 2:
         return parts[0] * 60 + parts[1]
     if len(parts) == 1:
-        return parts[0]
+        return float(parts[0])
     return None
 
 

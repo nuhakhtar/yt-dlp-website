@@ -14,23 +14,34 @@ h1 small { font-size: 0.6rem; color: #94a3b8; font-weight: 400; margin-left: 8px
 label, .label { display: block; margin: 12px 0 6px; font-size: 0.95rem; color: #94a3b8; }
 input[type="url"], input[type="text"], select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 1rem; }
 .row { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-top: 14px; }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
 button { padding: 10px 18px; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; font-size: 1rem; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.secondary { background: #475569; color: #fff; }
 #info { margin-top: 16px; display: none; }
-.thumb { width: 100%; max-width: 320px; border-radius: 8px; margin: 10px 0; display: block; }
-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
-th { color: #94a3b8; }
-tr:hover { background: #334155; }
-tr.selected { background: #1e3a8a; border-left: 4px solid #38bdf8; }
+.info-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
+.thumb { width: 320px; max-width: 100%; border-radius: 8px; display: block; }
+.thumb-wrap { flex-shrink: 0; }
+.thumb-wrap img { width: 100%; height: auto; border-radius: 8px; }
+.info-text { flex: 1; min-width: 0; }
+.info-text h2 { font-size: 1.1rem; margin-bottom: 6px; color: #e2e8f0; word-break: break-word; }
+.info-meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px; }
+.range-box { border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 12px; background: #0f172a; }
+.timeline { width: 100%; margin: 8px 0; accent-color: #38bdf8; }
+.timeline-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+.table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+.th, .td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+.th { color: #94a3b8; }
+.tr:hover { background: #334155; }
+.tr.selected { background: #1e3a8a; border-left: 4px solid #38bdf8; }
 .status { margin-top: 14px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; font-size: 0.95rem; color: #94a3b8; min-height: 28px; }
 .status.ok { color: #4ade80; border-color: #16a34a; }
 .status.err { color: #f87171; border-color: #dc2626; }
 .download-link { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 6px; background: #38bdf8; color: #0f172a; text-decoration: none; font-weight: 700; }
 .hint { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
-.range-box { border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 12px; background: #0f172a; }
+.btn-download-fmt { width: 100%; margin-top: 8px; display: none; }
+.btn-download-fmt.show { display: block; }
+.fmt-option { padding: 8px 10px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 6px; cursor: pointer; background: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+.fmt-option.selected { border-color: #38bdf8; background: #1e3a8a; }
 </style>
 </head>
 <body>
@@ -46,29 +57,28 @@ tr.selected { background: #1e3a8a; border-left: 4px solid #38bdf8; }
     </div>
 
     <div id="info">
-      <img id="thumb" class="thumb">
-      <div style="margin-bottom:8px;"><strong id="title"></strong></div>
-      <div style="color:#94a3b8;font-size:0.9rem;margin-bottom:10px;" id="meta"></div>
+      <div class="info-row">
+        <div class="thumb-wrap">
+          <img id="thumb" class="thumb" src="">
+        </div>
+        <div class="info-text">
+          <h2 id="title"></h2>
+          <div id="meta" class="info-meta"></div>
+        </div>
+      </div>
 
-        <div class="range-box">
-          <div class="label">Muat turun bahagian sahaja (pilihan)</div>
-          <div class="two-col">
-            <div>
-              <label for="startTime">Masa mula (contoh 0:30 atau 0:01:30)</label>
-              <input type="text" id="startTime" placeholder="0:00">
-            </div>
-            <div>
-              <label for="endTime">Masa tamu (contoh 1:00 atau 0:02:00)</label>
-              <input type="text" id="endTime" placeholder="kosong = hingga akhir">
-            </div>
-          </div>
-        <p class="hint">Biarkan kosong untuk muat turun video penuh. Format: MM:SS atau HH:MM:SS.</p>
+      <div class="range-box">
+        <div class="label">Masa video (pilih bahagian untuk muat turun)</div>
+        <input type="range" id="timeRange" min="0" max="100" value="0" step="1">
+        <div class="timeline-labels">
+          <span id="rangeStartLabel">0:00</span>
+          <span id="rangeEndLabel">0:00</span>
+        </div>
+        <p class="hint">Seret handle timeline untuk pilah bahagian video. Biarkan seluruh skala untuk muat turun video penuh.</p>
       </div>
 
       <div class="label">Pilih format</div>
       <div id="fmtList" style="margin-top:8px;"></div>
-      <div id="selectedFmt" class="hint" style="margin-top:8px;">Format dipilih: default (best)</div>
-      <button id="btnDownload" type="button" style="margin-top:14px;">Muat Turun</button>
     </div>
 
     <div id="status" class="status" style="display:none;"></div>
@@ -80,9 +90,17 @@ tr.selected { background: #1e3a8a; border-left: 4px solid #38bdf8; }
 const $ = (id) => document.getElementById(id);
 let formats = [];
 let selectedFormatId = "best";
+let videoDuration = 0;
 let jobId = null;
 
 function log(msg) { console.log("[yt-dlp-web] " + msg); }
+
+function fmtTime(seconds) {
+  if (!seconds) return "0:00";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return m + ":" + String(s).padStart(2, '0');
+}
 
 async function fetchInfo() {
   const url = $("url").value.trim();
@@ -98,8 +116,13 @@ async function fetchInfo() {
     $("info").style.display = "block";
     $("thumb").src = data.thumbnail || "";
     $("title").textContent = data.title;
-    const dur = data.duration ? `${Math.floor(data.duration/60)}:${String(data.duration%60).padStart(2,'0')}` : "-";
-    $("meta").textContent = `${data.uploader || "-"}  |  ${dur} minit`;
+    videoDuration = data.duration || 0;
+    const dur = videoDuration ? fmtTime(videoDuration) : "-";
+    $("meta").textContent = `${data.uploader || "-"}  |  ${dur}`;
+    $("timeRange").max = videoDuration || 100;
+    $("timeRange").value = 0;
+    $("rangeStartLabel").textContent = "0:00";
+    $("rangeEndLabel").textContent = dur;
     formats = data.formats || [];
     log("formats count: " + formats.length);
     renderFormats();
@@ -124,18 +147,21 @@ function renderFormats() {
     seen.set(key, true);
     count++;
     const size = f.filesize ? (f.filesize/1024/1024).toFixed(1) + " MB" : "-";
-    const labelText = (f.vcodec !== "none" ? "Video" : "Audio") + "  " + (f.resolution || "audio") + (f.fps ? " " + f.fps + "fps" : "") + "  " + (f.ext || "?") + "  " + size;
+    const fmtText = "[" + (f.ext || "?") + " - " + (f.resolution || "audio") + "]";
     const div = document.createElement("div");
-    div.style.padding = "8px 10px";
-    div.style.border = "1px solid #334155";
-    div.style.borderRadius = "8px";
-    div.style.marginBottom = "6px";
-    div.style.cursor = "pointer";
-    div.style.background = "#0f172a";
+    div.className = "fmt-option";
     div.dataset.formatId = f.format_id;
-    div.textContent = labelText + "  [id=" + f.format_id + "]";
+    div.innerHTML = `<span>${fmtText} ${size}</span><span class="fmt-id" style="font-size:0.75rem;color:#94a3b8;">id=${f.format_id}</span>`;
     div.onclick = (function(fid) { return function() { log("clicked format: " + fid); selectFormat(fid); }; })(f.format_id);
     container.appendChild(div);
+
+    // Download button specific to this format option
+    const btn = document.createElement("button");
+    btn.className = "btn-download-fmt";
+    btn.textContent = "Muat Turun " + f.format_id;
+    btn.dataset.formatId = f.format_id;
+    btn.onclick = (function(fid) { return function() { startDownload(fid); }; })(f.format_id);
+    container.appendChild(btn);
     log("added format div: " + f.format_id);
   }
   log("total format divs added: " + count);
@@ -148,20 +174,27 @@ function renderFormats() {
 function selectFormat(formatId) {
   log("selectFormat called with: " + formatId);
   selectedFormatId = formatId;
-  $("selectedFmt").textContent = "Format dipilih: " + formatId;
-  const divs = $("fmtList").querySelectorAll("[data-format-id]");
-  log("found " + divs.length + " format divs");
+  const divs = $("fmtList").querySelectorAll(".fmt-option");
   for (const d of divs) {
     const isSelected = d.dataset.formatId === formatId;
-    d.style.borderColor = isSelected ? "#38bdf8" : "#334155";
-    d.style.background = isSelected ? "#1e3a8a" : "#0f172a";
+    d.classList.toggle("selected", isSelected);
+  }
+  const btns = $("fmtList").querySelectorAll(".btn-download-fmt");
+  for (const b of btns) {
+    if (b.dataset.formatId === formatId) {
+      b.classList.add("show");
+    } else {
+      b.classList.remove("show");
+    }
   }
 }
 
-async function startDownload() {
+async function startDownload(formatId) {
   const url = $("url").value.trim();
   if (!url) return alert("Sila masukkan URL");
-  log("startDownload, format_id=" + selectedFormatId + ", start=" + $("startTime").value + ", end=" + $("endTime").value);
+  const startSec = parseFloat($("timeRange").value) || 0;
+  const endSec = videoDuration || startSec;
+  log("startDownload, format_id=" + formatId + ", start=" + startSec + ", end=" + endSec);
   const status = $("status");
   status.style.display = "block";
   status.textContent = "Mula muat turun...";
@@ -170,9 +203,9 @@ async function startDownload() {
 
   const res = await fetch("/api/download", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({
     url,
-    format_id: selectedFormatId,
-    start_time: $("startTime").value,
-    end_time: $("endTime").value
+    format_id: formatId,
+    start_time: startSec,
+    end_time: endSec
   }) });
   const data = await res.json();
   log("api/download response: " + JSON.stringify(data));
@@ -200,7 +233,6 @@ async function pollStatus() {
 }
 
 $("btnInfo").onclick = fetchInfo;
-$("btnDownload").onclick = startDownload;
 $("url").addEventListener("keypress", e => { if (e.key === "Enter") fetchInfo(); });
 log("script loaded");
 </script>

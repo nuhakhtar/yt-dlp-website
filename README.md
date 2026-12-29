@@ -1,25 +1,39 @@
 # Website Muat Turun YouTube (yt-dlp)
 
-## Cara jalankan
+## Keperluan
+- Python 3.9+ (https://www.python.org/downloads/)
+- ffmpeg (https://ffmpeg.org/download.html) — pastikan `ffmpeg` ada dalam PATH
+- Internet
 
-1. Buka terminal di folder ini
+## Cara jalankan (komputer baharu)
+
+1. Buka terminal (Command Prompt / PowerShell) di folder projek ini.
 2. Pasang dependensi:
    ```
    pip install -r requirements.txt
    ```
-3. Pastikan **ffmpeg** dipasang dan ada di PATH (sudah ada di komputer anda).
-4. Jalankan:
+3. Jalankan:
    ```
    python app.py
    ```
-5. Buka http://127.0.0.1:5000 dalam browser.
+4. Di komputer yang sama, buka: http://127.0.0.1:5000
+
+## Guna di device lain (rangkaian sama)
+Server berjalan pada `0.0.0.0:5000`, jadi peranti lain dalam WiFi yang sama boleh buka:
+
+1. Cari alamat IP komputer hos (contoh `ipconfig` di Windows, lihat `IPv4 Address`, contoh `192.168.1.20`).
+2. Di browser peranti lain, buka: `http://192.168.1.20:5000`
+3. Jika tidak boleh akses, benarkan `python.exe` melalui Windows Firewall untuk port 5000.
 
 ## Fungsi
-- Masukkan URL YouTube
-- Lihat maklumat video (tajuk, imej, tempoh)
-- Pilih format/kualiti
-- Muat turun video penuh atau bahagian sahaja dari masa mula ke masa tamu (MM:SS atau HH:MM:SS)
-- Fail muatan turun disimpan di folder `downloads/`
+- Semak maklumat video YouTube (tajuk, thumbnail, tempoh)
+- Pilih format/kualiti (grid multi-column)
+- Pilih bahagian video dengan timeline selector atau kotak teks masa mula/tamu
+- Papar durasi bahagian yang dipilih
+- Muat turun video penuh atau sebahagian sahaja
+- Popup loading semasa memuat turun
+- Fail disimpan di folder `downloads/`
 
-## Muat turun bahagian video
-Isikan "Masa mula" dan "Masa tamu" untuk muat turun segmen video sahaja. Biarkan kosong untuk muat turun video penuh.
+## Nota
+- Jika muat turun gagal/rosak, kemas kini yt-dlp: `pip install -U yt-dlp`
+- Muat turun hanya kandungan yang anda ada hak/izin untuk muat turun.

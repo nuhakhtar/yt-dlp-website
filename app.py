@@ -8,7 +8,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "1.13.0"
+VERSION = "1.14.0"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")
@@ -224,4 +224,4 @@ def api_file(filename):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)

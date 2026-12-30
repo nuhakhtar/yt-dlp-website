@@ -12,7 +12,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.1.8"
+VERSION = "2.1.9"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")
@@ -178,6 +178,7 @@ def debug_cookies():
     # Check node availability
     import shutil
     node_path = shutil.which("node")
+    file_size = os.path.getsize(COOKIE_FILE) if file_exists else 0
     # Read first 3 lines of cookie file
     cookie_preview = ""
     if file_exists:
@@ -193,6 +194,7 @@ def debug_cookies():
         "cookie_file_exists": file_exists,
         "cookie_file_path": cf,
         "node_path": node_path,
+        "cookie_file_size": file_size,
         "cookie_preview": cookie_preview,
         "version": VERSION,
     })

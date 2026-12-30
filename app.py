@@ -1,3 +1,4 @@
+import base64
 import os
 import re
 import subprocess
@@ -11,7 +12,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.1.3"
+VERSION = "2.1.4"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")
@@ -26,8 +27,15 @@ COOKIE_FILE = os.path.join(DOWNLOAD_DIR, "cookies.txt")
 
 
 def get_cookies_file():
-    """Return path to cookies file if YOUTUBE_COOKIES env var is set (raw Netscape format)."""
+    """Return path to cookies file if YOUTUBE_COOKIES or YOUTUBE_COOKIES_B64 env var is set."""
     raw = os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if not raw:
+        b64 = os.environ.get("YOUTUBE_COOKIES_B64", "").strip()
+        if b64:
+            try:
+                raw = base64.b64decode(b64).decode("utf-8", errors="replace")
+            except Exception:
+                raw = ""
     if not raw:
         return None
     if not raw.startswith("# Netscape HTTP Cookie File"):
@@ -163,10 +171,12 @@ def health():
 
 @app.route("/debug/cookies")
 def debug_cookies():
-    env_var = bool(os.environ.get("YOUTUBE_COOKIES"))
+    raw_set = bool(os.environ.get("YOUTUBE_COOKIES"))
+    b64_set = bool(os.environ.get("YOUTUBE_COOKIES_B64"))
     file_exists = os.path.isfile(COOKIE_FILE)
     return jsonify({
-        "env_set": env_var,
+        "raw_env_set": raw_set,
+        "b64_env_set": b64_set,
         "cookie_file_exists": file_exists,
         "version": VERSION,
     })

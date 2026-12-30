@@ -12,7 +12,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.1.6"
+VERSION = "2.1.7"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")
@@ -200,6 +200,7 @@ def api_info():
         "no_warnings": True,
         "skip_download": True,
         "cookiefile": get_cookies_file(),
+        "js_runtimes": {"node": {}},
     }
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -258,6 +259,7 @@ def api_download():
         "quiet": True,
         "no_warnings": True,
         "cookiefile": get_cookies_file(),
+        "js_runtimes": {"node": {}},
     }
 
     with JOBS_LOCK:
@@ -266,7 +268,8 @@ def api_download():
     def run():
         try:
             with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True,
-                                   "cookiefile": get_cookies_file()}) as ydl_meta:
+                                   "cookiefile": get_cookies_file(),
+                                   "js_runtimes": {"node": {}}}) as ydl_meta:
                 meta = ydl_meta.extract_info(url, download=False)
             duration = meta.get("duration") or 0
             if MAX_DURATION_SECONDS and duration > MAX_DURATION_SECONDS:

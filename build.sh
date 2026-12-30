@@ -4,6 +4,19 @@ set -e
 echo "==> Install Python dependencies"
 pip install -r requirements.txt
 
+# Install Node.js for yt-dlp n-challenge solving
+if ! command -v node >/dev/null 2>&1; then
+  echo "==> Downloading Node.js LTS (linux x64)"
+  curl -fsSL -o /tmp/node.tar.xz https://nodejs.org/dist/v20.18.0/node-v20.18.0-linux-x64.tar.xz
+  tar -xJf /tmp/node.tar.xz -C /tmp
+  cp -r /tmp/node-v20.18.0-linux-x64/bin/* /usr/local/bin/
+  cp -r /tmp/node-v20.18.0-linux-x64/lib/* /usr/local/lib/ 2>/dev/null || true
+  rm -rf /tmp/node-v20.18.0-linux-x64 /tmp/node.tar.xz
+  echo "==> Node.js installed"
+else
+  echo "==> Node.js already available"
+fi
+
 if ! command -v ffmpeg >/dev/null 2>&1; then
   echo "==> Downloading static ffmpeg (amd64)"
   mkdir -p .bin

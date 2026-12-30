@@ -1,4 +1,3 @@
-import base64
 import os
 import re
 import subprocess
@@ -12,7 +11,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")
@@ -27,16 +26,12 @@ COOKIE_FILE = os.path.join(DOWNLOAD_DIR, "cookies.txt")
 
 
 def get_cookies_file():
-    """Return path to decoded cookies file if YOUTUBE_COOKIES_B64 env var is set."""
-    b64 = os.environ.get("YOUTUBE_COOKIES_B64", "").strip()
-    if not b64:
+    """Return path to cookies file if YOUTUBE_COOKIES env var is set (raw Netscape format)."""
+    raw = os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if not raw:
         return None
-    if not os.path.isfile(COOKIE_FILE):
-        try:
-            with open(COOKIE_FILE, "wb") as f:
-                f.write(base64.b64decode(b64))
-        except Exception:
-            return None
+    with open(COOKIE_FILE, "w", newline="\n") as f:
+        f.write(raw + "\n")
     return COOKIE_FILE
 
 

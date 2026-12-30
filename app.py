@@ -12,7 +12,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.1.7"
+VERSION = "2.1.8"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")
@@ -175,11 +175,25 @@ def debug_cookies():
     b64_set = bool(os.environ.get("YOUTUBE_COOKIES_B64"))
     cf = get_cookies_file()
     file_exists = os.path.isfile(COOKIE_FILE) if cf else False
+    # Check node availability
+    import shutil
+    node_path = shutil.which("node")
+    # Read first 3 lines of cookie file
+    cookie_preview = ""
+    if file_exists:
+        try:
+            with open(COOKIE_FILE) as f:
+                lines = f.readlines()
+                cookie_preview = "".join(lines[:3]).strip()
+        except Exception:
+            cookie_preview = "error reading"
     return jsonify({
         "raw_env_set": raw_set,
         "b64_env_set": b64_set,
         "cookie_file_exists": file_exists,
         "cookie_file_path": cf,
+        "node_path": node_path,
+        "cookie_preview": cookie_preview,
         "version": VERSION,
     })
 

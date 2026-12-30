@@ -11,7 +11,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.1.1"
+VERSION = "2.1.2"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")
@@ -30,8 +30,10 @@ def get_cookies_file():
     raw = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if not raw:
         return None
+    if not raw.startswith("# Netscape HTTP Cookie File"):
+        raw = "# Netscape HTTP Cookie File\n" + raw
     with open(COOKIE_FILE, "w", newline="\n") as f:
-        f.write(raw + "\n")
+        f.write(raw.rstrip("\n") + "\n")
     return COOKIE_FILE
 
 

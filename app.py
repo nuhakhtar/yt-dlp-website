@@ -11,7 +11,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.1.2"
+VERSION = "2.1.3"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")
@@ -159,6 +159,17 @@ def index():
 @app.route("/health")
 def health():
     return jsonify({"ok": True, "version": VERSION})
+
+
+@app.route("/debug/cookies")
+def debug_cookies():
+    env_var = bool(os.environ.get("YOUTUBE_COOKIES"))
+    file_exists = os.path.isfile(COOKIE_FILE)
+    return jsonify({
+        "env_set": env_var,
+        "cookie_file_exists": file_exists,
+        "version": VERSION,
+    })
 
 
 @app.route("/api/info", methods=["POST"])

@@ -12,7 +12,7 @@ import yt_dlp
 
 app = Flask(__name__)
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_BIN = os.path.join(BASE_DIR, ".bin")

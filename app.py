@@ -1,3 +1,4 @@
+import base64
 import os
 import re
 import subprocess
@@ -21,6 +22,23 @@ if os.path.isdir(LOCAL_BIN) and LOCAL_BIN not in os.environ.get("PATH", ""):
 DEFAULT_DIR = "/tmp/yt-dlp-downloads" if os.environ.get("RENDER") else os.path.join(BASE_DIR, "downloads")
 DOWNLOAD_DIR = os.environ.get("DOWNLOAD_DIR", DEFAULT_DIR)
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
+COOKIE_FILE = os.path.join(DOWNLOAD_DIR, "cookies.txt")
+
+
+def get_cookies_file():
+    """Return path to decoded cookies file if YOUTUBE_COOKIES_B64 env var is set."""
+    b64 = os.environ.get("YOUTUBE_COOKIES_B64", "").strip()
+    if not b64:
+        return None
+    if not os.path.isfile(COOKIE_FILE):
+        try:
+            with open(COOKIE_FILE, "wb") as f:
+                f.write(base64.b64decode(b64))
+        except Exception:
+            return None
+    return COOKIE_FILE
+
 
 # Production limits (boleh ubah melalui environment variable)
 MAX_DURATION_SECONDS = int(os.environ.get("MAX_DURATION_SECONDS", 3600))
@@ -161,6 +179,7 @@ def api_info():
         "quiet": True,
         "no_warnings": True,
         "skip_download": True,
+        "cookiefile": get_cookies_file(),
     }
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -218,6 +237,7 @@ def api_download():
         "progress_hooks": [lambda d: job_progress(job_id, d)],
         "quiet": True,
         "no_warnings": True,
+        "cookiefile": get_cookies_file(),
     }
 
     with JOBS_LOCK:
@@ -225,7 +245,8 @@ def api_download():
 
     def run():
         try:
-            with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True}) as ydl_meta:
+            with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True,
+                                   "cookiefile": get_cookies_file()}) as ydl_meta:
                 meta = ydl_meta.extract_info(url, download=False)
             duration = meta.get("duration") or 0
             if MAX_DURATION_SECONDS and duration > MAX_DURATION_SECONDS:

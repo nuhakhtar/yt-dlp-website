@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: yt-dlp-website
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "python app.py"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: MAX_DURATION_SECONDS
+        value: "3600"
+      - key: FILE_TTL_SECONDS
+        value: "3600"
+      - key: DOWNLOAD_LIMIT_PER_HOUR
+        value: "10"
+      - key: INFO_LIMIT_PER_HOUR
+        value: "60"
+      - key: MAX_CONCURRENT_DOWNLOADS
+        value: "2"
